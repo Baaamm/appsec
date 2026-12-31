@@ -1,0 +1,5 @@
+# Lebenslauf und Bewerbungsunterlagen gehören nicht in Git
+*lebenslauf*
+*Lebenslauf*
+*.pdf
+*.docx
