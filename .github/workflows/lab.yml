@@ -1,0 +1,46 @@
+name: Lab
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Unit-Tests
+        run: npm test
+        working-directory: lab/backend
+      - name: Cluster erstellen
+        run: kind create cluster --name appsec-lab --wait 120s
+      - name: Images bauen und in den Cluster laden
+        run: |
+          docker build -t lab-backend:local lab/backend
+          docker build -t lab-frontend:local lab/frontend
+          kind load docker-image lab-backend:local lab-frontend:local --name appsec-lab
+      - name: App deployen
+        run: |
+          kubectl apply -f lab/k8s/
+          kubectl rollout status deployment/backend --timeout=120s
+          kubectl rollout status deployment/frontend --timeout=120s
+      - name: Smoke- und Sicherheitstest
+        run: |
+          kubectl port-forward service/frontend 8080:8080 > /dev/null &
+          sleep 5
+          bash lab/tests/smoke.sh
+          bash lab/tests/security.sh
+      - name: Logs bei Fehlern
+        if: failure()
+        run: |
+          kubectl get pods
+          kubectl logs deployment/backend
+          kubectl logs deployment/frontend
