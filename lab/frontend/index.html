@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AppSec-Lab: Rechnungen</title>
+</head>
+<body>
+  <h1>Rechnungen</h1>
+  <label>Nutzer
+    <select id="user-token">
+      <option value="alice-demo-token">Alice</option>
+      <option value="bob-demo-token">Bob</option>
+    </select>
+  </label>
+  <label>Rechnungsnummer <input id="invoice-id" value="1001"></label>
+  <button id="load-invoice">Laden</button>
+  <pre id="result"></pre>
+  <script src="app.js"></script>
+</body>
+</html>
